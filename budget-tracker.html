@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Budget Tracker</title>
+    <meta name="description" content="Track your expenses and manage your budget efficiently">
+    <meta name="author" content="Smart Budget Tracker">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Backend API -->
+    <script src="backend.js"></script>
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+</head>
+<body>
+    <!-- Authentication Page -->
+    <div id="authPage" class="page">
+        <div class="auth-background">
+            <div class="floating-shape shape-1"></div>
+            <div class="floating-shape shape-2"></div>
+            <div class="floating-shape shape-3"></div>
+            <div class="floating-shape shape-4"></div>
+            <div class="floating-shape shape-5"></div>
+        </div>
+        
+        <div class="auth-container">
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-icon">
+                            <svg class="wallet-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="auth-title">Welcome Back</h1>
+                        <p class="auth-subtitle">Sign in to manage your expenses</p>
+                    </div>
+                    
+                    <form id="loginFormElement" class="auth-form-content">
+                        <div class="form-group">
+                            <div class="input-with-icon">
+                                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <input type="email" id="loginEmail" name="email" placeholder="Email address" required>
+                            </div>
+                            <span class="error-message" id="loginEmailError"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="input-with-icon">
+                                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                <input type="password" id="loginPassword" name="password" placeholder="Password" required>
+                                <button type="button" class="password-toggle" id="loginPasswordToggle">
+                                    <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <span class="error-message" id="loginPasswordError"></span>
+                        </div>
+                        
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="rememberMe" name="rememberMe" value="true">
+                                <span class="checkbox-text">Remember me</span>
+                            </label>
+                            <button type="button" class="forgot-password">Forgot password?</button>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg btn-full" id="loginBtn">
+                            <span class="btn-text">Login Securely</span>
+                            <div class="btn-spinner" style="display: none;"></div>
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Don't have an account? <button class="link-button" id="switchToSignup">Sign up</button></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Signup Form -->
+            <div id="signupForm" class="auth-form" style="display: none;">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="auth-icon auth-icon-accent">
+                            <svg class="wallet-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="auth-title">Create Account</h1>
+                        <p class="auth-subtitle">Start tracking your expenses today</p>
+                    </div>
+                    
+                    <form id="signupFormElement" class="auth-form-content">
+                        <div class="form-group">
+                            <div class="input-with-icon">
+                                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                <input type="text" id="signupName" name="name" placeholder="Full name" required>
+                            </div>
+                            <span class="error-message" id="signupNameError"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="input-with-icon">
+                                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                <input type="email" id="signupEmail" name="email" placeholder="Email address" required>
+                            </div>
+                            <span class="error-message" id="signupEmailError"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="input-with-icon">
+                                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                <input type="password" id="signupPassword" name="password" placeholder="Password" required>
+                                <button type="button" class="password-toggle" id="signupPasswordToggle">
+                                    <svg class="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="password-strength" id="passwordStrength">
+                                <div class="strength-bars">
+                                    <div class="strength-bar"></div>
+                                    <div class="strength-bar"></div>
+                                    <div class="strength-bar"></div>
+                                    <div class="strength-bar"></div>
+                                    <div class="strength-bar"></div>
+                                </div>
+                                <span class="strength-text">Password strength: <span id="strengthLabel">-</span></span>
+                            </div>
+                            <span class="error-message" id="signupPasswordError"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="input-with-icon has-check">
+                                <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                <input type="password" id="signupConfirmPassword" name="confirmPassword" placeholder="Confirm password" required>
+                                <svg class="check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: none;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <span class="error-message" id="signupConfirmPasswordError"></span>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-accent btn-lg btn-full" id="signupBtn">
+                            <span class="btn-text">Create Account</span>
+                            <div class="btn-spinner" style="display: none;"></div>
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Already have an account? <button class="link-button" id="switchToLogin">Sign in</button></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page" style="display: none;">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <div class="nav-icon">
+                        <svg class="wallet-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                    </div>
+                    <span class="nav-title">ExpenseTracker</span>
+                </div>
+                
+                <div class="nav-user">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <svg class="user-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <span class="user-name" id="userName">User</span>
+                    </div>
+                    
+                    <button class="btn btn-ghost btn-icon" id="logoutBtn">
+                        <svg class="logout-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Total Budget</p>
+                                <p class="stat-value" id="totalBudgetStat">₹0</p>
+                            </div>
+                            <div class="stat-icon stat-icon-primary">
+                                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Total Spent</p>
+                                <p class="stat-value" id="totalSpentStat">₹0</p>
+                            </div>
+                            <div class="stat-icon stat-icon-danger">
+                                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <p class="stat-label">Total Saved</p>
+                                <p class="stat-value" id="totalSavedStat">₹0</p>
+                            </div>
+                            <div class="stat-icon stat-icon-accent">
+                                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tab Navigation -->
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="budget">
+                        <svg class="tab-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                        </svg>
+                        <span>Budget</span>
+                    </button>
+                    
+                    <button class="tab-btn" data-tab="savings">
+                        <svg class="tab-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Savings & Investment</span>
+                    </button>
+                    
+                    <button class="tab-btn" data-tab="graphs">
+                        <svg class="tab-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <span>Graphs</span>
+                    </button>
+                    
+                    <button class="tab-btn" data-tab="records">
+                        <svg class="tab-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>Records</span>
+                    </button>
+                </div>
+                
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Budget Tab -->
+                    <div id="budgetTab" class="tab-pane active">
+                        <div class="budget-form-card">
+                            <button class="close-btn" id="closeBudgetForm">
+                                <svg class="close-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                            
+                            <div class="card-header">
+                                <h2 class="card-title">Monthly Salary</h2>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="form-group">
+                                    <div class="currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" id="monthlySalary" name="monthlySalary" placeholder="e.g. 50000" class="form-input">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Spending Limit</label>
+                                        <div class="input-with-icon">
+                                            <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                            </svg>
+                                            <input type="number" id="spendingLimit" name="spendingLimit" placeholder="e.g. 35000" class="form-input">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">Savings & Investments</label>
+                                        <div class="input-with-icon">
+                                            <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            <div class="savings-display" id="savingsDisplay">₹0.00</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Add Expense</label>
+                                    <div class="expense-inputs">
+                                        <input type="number" id="expenseAmount" name="amount" placeholder="Amount (₹)" class="form-input">
+                                        <input type="text" id="expenseDescription" name="description" placeholder="Description" class="form-input">
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-accent btn-lg btn-full" id="addExpenseBtn">Add Expense</button>
+                                
+                                <button class="btn btn-primary btn-lg btn-full" id="forceAddToRecordsBtn" style="margin-top: 10px; background: #28a745;">
+                                    🔄 Force Add to Records
+                                </button>
+                                
+                                <!-- Expense Table -->
+                                <div id="expenseTableContainer" style="display: none; margin-top: 20px;">
+                                    <h3 style="margin-bottom: 15px; color: var(--foreground);">Recent Expenses</h3>
+                                    <div class="expense-table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Amount</th>
+                                                    <th>Purpose</th>
+                                                    <th>Time</th>
+                                                    <th>Day</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="expenseTableBody">
+                                                <!-- Expenses will be added here -->
+                                            </tbody>
+                                        </table>
+                                        
+                                        <div class="expense-summary">
+                                            <span>Total Expenses</span>
+                                            <span id="totalExpensesDisplay">₹0</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="budget-indicator" id="budgetIndicator">
+                                        <span id="budgetStatus">Remaining Budget</span>
+                                        <span id="budgetAmount">₹0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Savings Tab -->
+                    <div id="savingsTab" class="tab-pane">
+                        <div class="investment-card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <h2 class="card-title">Savings & Investment</h2>
+                                    <p class="card-subtitle">Allocate your savings (<span id="availableForInvestment">₹0</span>) across investment categories</p>
+                                </div>
+                            </div>
+                            
+                            <div class="card-content">
+                                <div class="investment-grid">
+                                    <div class="investment-item">
+                                        <div class="investment-icon">📈</div>
+                                        <div class="investment-info">
+                                            <h3>Mutual Funds</h3>
+                                            <div class="investment-input-group">
+                                                <span class="investment-currency">₹</span>
+                                                <input type="number" class="investment-input" name="investment[mutual-funds]" data-category="mutual-funds" placeholder="0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="investment-item">
+                                        <div class="investment-icon">🏦</div>
+                                        <div class="investment-info">
+                                            <h3>Fixed Deposit</h3>
+                                            <div class="investment-input-group">
+                                                <span class="investment-currency">₹</span>
+                                                <input type="number" class="investment-input" name="investment[fixed-deposit]" data-category="fixed-deposit" placeholder="0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="investment-item">
+                                        <div class="investment-icon">🥇</div>
+                                        <div class="investment-info">
+                                            <h3>Gold</h3>
+                                            <div class="investment-input-group">
+                                                <span class="investment-currency">₹</span>
+                                                <input type="number" class="investment-input" name="investment[gold]" data-category="gold" placeholder="0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="investment-item">
+                                        <div class="investment-icon">🆘</div>
+                                        <div class="investment-info">
+                                            <h3>Emergency Fund</h3>
+                                            <div class="investment-input-group">
+                                                <span class="investment-currency">₹</span>
+                                                <input type="number" class="investment-input" name="investment[emergency-fund]" data-category="emergency-fund" placeholder="0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="investment-item">
+                                        <div class="investment-icon">📦</div>
+                                        <div class="investment-info">
+                                            <h3>Others</h3>
+                                            <div class="investment-input-group">
+                                                <span class="investment-currency">₹</span>
+                                                <input type="number" class="investment-input" name="investment[others]" data-category="others" placeholder="0">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary btn-lg btn-full" id="aiSuggestionsBtn" style="margin-top: 20px;">
+                                    <span class="btn-text">🤖 Give Suggestions</span>
+                                </button>
+                                
+                                <div class="investment-summary">
+                                    <div class="summary-item">
+                                        <span>Total Available:</span>
+                                        <span id="totalAvailable">₹0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span>Total Invested:</span>
+                                        <span id="totalInvested">₹0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span>Remaining:</span>
+                                        <span id="remainingBalance" class="remaining-positive">₹0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Graphs Tab -->
+                    <div id="graphsTab" class="tab-pane">
+                        <div class="charts-grid">
+                            <div class="chart-card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Daily Expenses</h2>
+                                    <p class="card-subtitle">Your spending over the last 7 days</p>
+                                </div>
+                                <div class="card-content">
+                                    <div class="chart-container" id="dailyExpensesChart">
+                                        <canvas id="dailyChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Budget Overview</h2>
+                                    <p class="card-subtitle">Your budget allocation</p>
+                                </div>
+                                <div class="card-content">
+                                    <div class="chart-container" id="budgetOverviewChart">
+                                        <canvas id="budgetChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Records Tab -->
+                    <div id="recordsTab" class="tab-pane">
+                        <div class="records-card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <h2 class="card-title">Expense Records</h2>
+                                    <p class="card-subtitle">View and manage your expense history</p>
+                                </div>
+                                <div class="records-actions">
+                                    <button class="btn btn-primary" id="exportRecordsBtn">
+                                        <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                        </svg>
+                                        Export
+                                    </button>
+                                    <button class="btn btn-danger" id="clearRecordsBtn">
+                                        <svg class="btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                        Clear All
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="card-content">
+                                <!-- Filters -->
+                                <div class="records-filters">
+                                    <div class="filter-group">
+                                        <label class="filter-label">Search</label>
+                                        <div class="input-with-icon">
+                                            <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                            </svg>
+                                            <input type="text" id="searchRecords" placeholder="Search expenses..." class="form-input">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="filter-group">
+                                        <label class="filter-label">Sort by</label>
+                                        <select id="sortRecords" class="form-select">
+                                            <option value="date-desc">Latest First</option>
+                                            <option value="date-asc">Oldest First</option>
+                                            <option value="amount-desc">Highest Amount</option>
+                                            <option value="amount-asc">Lowest Amount</option>
+                                            <option value="purpose-asc">Purpose A-Z</option>
+                                            <option value="purpose-desc">Purpose Z-A</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="filter-group">
+                                        <label class="filter-label">Date Range</label>
+                                        <select id="dateRangeFilter" class="form-select">
+                                            <option value="all">All Time</option>
+                                            <option value="today">Today</option>
+                                            <option value="week">This Week</option>
+                                            <option value="month">This Month</option>
+                                            <option value="year">This Year</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Records Summary -->
+                                <div class="records-summary">
+                                    <div class="summary-item">
+                                        <span>Total Records:</span>
+                                        <span id="totalRecordsCount">0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span>Total Amount:</span>
+                                        <span id="totalRecordsAmount">₹0</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span>Average:</span>
+                                        <span id="averageRecordAmount">₹0</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Records Table -->
+                                <div class="records-table-container">
+                                    <div class="records-table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Purpose</th>
+                                                    <th>Amount</th>
+                                                    <th>Time</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="recordsTableBody">
+                                                <!-- Records will be populated here -->
+                                            </tbody>
+                                        </table>
+                                        
+                                        <div id="noRecordsMessage" class="no-records" style="display: none;">
+                                            <svg class="no-records-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                            </svg>
+                                            <h3>No records found</h3>
+                                            <p>Start adding expenses to see your records here.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+    
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>

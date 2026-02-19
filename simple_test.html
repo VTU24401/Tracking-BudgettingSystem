@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Budget & Expense System - Simple Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { padding: 12px 24px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Budget & Expense Tracking System</h1>
+        
+        <div class="grid">
+            <!-- Budget Section -->
+            <div class="section">
+                <h2>💰 Budget Section</h2>
+                <form id="budgetForm">
+                    <div class="form-group">
+                        <label for="monthlySalary">Monthly Salary:</label>
+                        <input type="number" id="monthlySalary" name="monthlySalary" placeholder="e.g. 50000" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="spendingLimit">Spending Limit:</label>
+                        <input type="number" id="spendingLimit" name="spendingLimit" placeholder="e.g. 35000" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="savingsAmount">Savings Amount:</label>
+                        <input type="number" id="savingsAmount" name="savingsAmount" placeholder="e.g. 15000" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userId">User ID:</label>
+                        <input type="number" id="budgetUserId" name="userId" value="1" min="1">
+                    </div>
+                    <button type="submit">🚀 Force Add Records</button>
+                </form>
+            </div>
+            
+            <!-- Expense Section -->
+            <div class="section">
+                <h2>💸 Add Expenses Section</h2>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="amount">Amount:</label>
+                        <input type="number" id="amount" name="amount" placeholder="e.g. 1500" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="purpose">Purpose:</label>
+                        <input type="text" id="purpose" name="purpose" placeholder="e.g. Groceries" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Time:</label>
+                        <input type="time" id="time" name="time" value="10:30">
+                    </div>
+                    <div class="form-group">
+                        <label for="day">Day:</label>
+                        <input type="text" id="day" name="day" placeholder="e.g. Mon" value="Mon">
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseUserId">User ID:</label>
+                        <input type="number" id="expenseUserId" name="userId" value="1" min="1">
+                    </div>
+                    <button type="submit">➕ Add Expense</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div class="section">
+            <h2>📊 Results</h2>
+            <div id="result"></div>
+        </div>
+        
+        <!-- Database Status -->
+        <div class="section">
+            <h2>🔍 Database Status</h2>
+            <button onclick="checkDatabase()">🔍 Check Database Connection</button>
+            <button onclick="showBudgetData()">📋 Show Budget Data</button>
+            <button onclick="showExpenseData()">📋 Show Expense Data</button>
+            <div id="dbResult"></div>
+        </div>
+    </div>
+
+    <script>
+        // Handle Budget Form Submission
+        document.getElementById('budgetForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<div class="result">⏳ Saving budget data to database...</div>';
+            
+            try {
+                const response = await fetch('simple_budget_insert.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <h3>✅ ${result.message}</h3>
+                            <p><strong>Monthly Salary:</strong> ₹${parseFloat(result.data.monthly_salary).toLocaleString('en-IN')}</p>
+                            <p><strong>Spending Limit:</strong> ₹${parseFloat(result.data.spending_limit).toLocaleString('en-IN')}</p>
+                            <p><strong>Savings Amount:</strong> ₹${parseFloat(result.data.savings_amount).toLocaleString('en-IN')}</p>
+                        </div>
+                    `;
+                    
+                    // Clear form
+                    this.reset();
+                    document.getElementById('budgetUserId').value = '1';
+                } else {
+                    resultDiv.innerHTML = `<div class="result error"><h3>❌ Error:</h3> <p>${result.message}</p></div>`;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><h3>❌ Network Error:</h3> <p>${error.message}</p></div>`;
+            }
+        });
+        
+        // Handle Expense Form Submission
+        document.getElementById('expenseForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<div class="result">⏳ Adding expense to database...</div>';
+            
+            try {
+                const response = await fetch('simple_expense_insert.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <h3>✅ ${result.message}</h3>
+                            <p><strong>Expense ID:</strong> ${result.data.id}</p>
+                            <p><strong>Amount:</strong> ₹${parseFloat(result.data.amount).toLocaleString('en-IN')}</p>
+                            <p><strong>Purpose:</strong> ${result.data.purpose}</p>
+                            <p><strong>Time:</strong> ${result.data.time}</p>
+                            <p><strong>Day:</strong> ${result.data.day}</p>
+                            <p><strong>Date:</strong> ${result.data.date}</p>
+                        </div>
+                    `;
+                    
+                    // Clear form
+                    this.reset();
+                    document.getElementById('expenseUserId').value = '1';
+                    document.getElementById('time').value = '10:30';
+                    document.getElementById('day').value = 'Mon';
+                } else {
+                    resultDiv.innerHTML = `<div class="result error"><h3>❌ Error:</h3> <p>${result.message}</p></div>`;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error"><h3>❌ Network Error:</h3> <p>${error.message}</p></div>`;
+            }
+        });
+        
+        // Database check functions
+        async function checkDatabase() {
+            const dbResult = document.getElementById('dbResult');
+            dbResult.innerHTML = '<p>🔍 Checking database...</p>';
+            
+            try {
+                const response = await fetch('test_signup_storage.php');
+                const html = await response.text();
+                dbResult.innerHTML = html;
+            } catch (error) {
+                dbResult.innerHTML = `<p class="result error">❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function showBudgetData() {
+            const dbResult = document.getElementById('dbResult');
+            dbResult.innerHTML = '<p>📋 Fetching budget data...</p>';
+            
+            try {
+                const response = await fetch('simple_budget_insert.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'userId=1&monthlySalary=0&spendingLimit=0&savingsAmount=0'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    dbResult.innerHTML = `<div class="result success">✅ Budget table is working. Last operation: ${result.message}</div>`;
+                } else {
+                    dbResult.innerHTML = `<div class="result error">❌ Budget table error: ${result.message}</div>`;
+                }
+            } catch (error) {
+                dbResult.innerHTML = `<p class="result error">❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function showExpenseData() {
+            const dbResult = document.getElementById('dbResult');
+            dbResult.innerHTML = '<p>📋 Fetching expense data...</p>';
+            
+            try {
+                const response = await fetch('simple_expense_insert.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'userId=1&amount=0&purpose=test'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    dbResult.innerHTML = `<div class="result success">✅ Expense table is working. Last operation: ${result.message}</div>`;
+                } else {
+                    dbResult.innerHTML = `<div class="result error">❌ Expense table error: ${result.message}</div>`;
+                }
+            } catch (error) {
+                dbResult.innerHTML = `<p class="result error">❌ Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

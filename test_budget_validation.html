@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Validation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-case {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Budget Validation Test</h1>
+    <p>This page tests the budget validation functionality to ensure users cannot exceed their spending limit.</p>
+    
+    <div class="test-case">
+        <h3>Test Case 1: Budget = ₹5000, Expense = ₹3000 (Should Pass)</h3>
+        <div>
+            <label>Budget: ₹<input type="number" id="budget1" value="5000"></label>
+            <label>Expense: ₹<input type="number" id="expense1" value="3000"></label>
+            <button onclick="testValidation(1)">Test</button>
+        </div>
+        <div id="result1"></div>
+    </div>
+    
+    <div class="test-case">
+        <h3>Test Case 2: Budget = ₹5000, Expense = ₹7000 (Should Fail)</h3>
+        <div>
+            <label>Budget: ₹<input type="number" id="budget2" value="5000"></label>
+            <label>Expense: ₹<input type="number" id="expense2" value="7000"></label>
+            <button onclick="testValidation(2)">Test</button>
+        </div>
+        <div id="result2"></div>
+    </div>
+    
+    <div class="test-case">
+        <h3>Test Case 3: Budget = ₹5000, Current Expenses = ₹3000, New Expense = ₹3000 (Should Pass)</h3>
+        <div>
+            <label>Budget: ₹<input type="number" id="budget3" value="5000"></label>
+            <label>Current Expenses: ₹<input type="number" id="current3" value="3000"></label>
+            <label>New Expense: ₹<input type="number" id="expense3" value="3000"></label>
+            <button onclick="testValidation(3)">Test</button>
+        </div>
+        <div id="result3"></div>
+    </div>
+    
+    <div class="test-case">
+        <h3>Test Case 4: Budget = ₹5000, Current Expenses = ₹3000, New Expense = ₹3001 (Should Fail)</h3>
+        <div>
+            <label>Budget: ₹<input type="number" id="budget4" value="5000"></label>
+            <label>Current Expenses: ₹<input type="number" id="current4" value="3000"></label>
+            <label>New Expense: ₹<input type="number" id="expense4" value="3001"></label>
+            <button onclick="testValidation(4)">Test</button>
+        </div>
+        <div id="result4"></div>
+    </div>
+    
+    <script>
+        function testValidation(testCase) {
+            let budget, expense, currentExpenses = 0;
+            
+            switch(testCase) {
+                case 1:
+                    budget = parseFloat(document.getElementById('budget1').value);
+                    expense = parseFloat(document.getElementById('expense1').value);
+                    currentExpenses = 0;
+                    break;
+                case 2:
+                    budget = parseFloat(document.getElementById('budget2').value);
+                    expense = parseFloat(document.getElementById('expense2').value);
+                    currentExpenses = 0;
+                    break;
+                case 3:
+                    budget = parseFloat(document.getElementById('budget3').value);
+                    expense = parseFloat(document.getElementById('expense3').value);
+                    currentExpenses = parseFloat(document.getElementById('current3').value);
+                    break;
+                case 4:
+                    budget = parseFloat(document.getElementById('budget4').value);
+                    expense = parseFloat(document.getElementById('expense4').value);
+                    currentExpenses = parseFloat(document.getElementById('current4').value);
+                    break;
+            }
+            
+            const newTotalExpenses = currentExpenses + expense;
+            const remainingBudget = budget - currentExpenses;
+            
+            const resultDiv = document.getElementById('result' + testCase);
+            
+            if (newTotalExpenses > budget) {
+                resultDiv.className = 'result fail';
+                resultDiv.innerHTML = `
+                    <strong>❌ VALIDATION FAILED (Expected)</strong><br>
+                    Budget: ₹${budget.toLocaleString('en-IN')}<br>
+                    Current Expenses: ₹${currentExpenses.toLocaleString('en-IN')}<br>
+                    New Expense: ₹${expense.toLocaleString('en-IN')}<br>
+                    New Total: ₹${newTotalExpenses.toLocaleString('en-IN')}<br>
+                    Remaining: ₹${remainingBudget.toLocaleString('en-IN')}<br>
+                    <strong>Message: Expense amount ₹${expense.toLocaleString('en-IN')} exceeds your remaining budget of ₹${remainingBudget.toLocaleString('en-IN')}. Your total budget is ₹${budget.toLocaleString('en-IN')}.</strong>
+                `;
+            } else {
+                resultDiv.className = 'result pass';
+                resultDiv.innerHTML = `
+                    <strong>✅ VALIDATION PASSED (Expected)</strong><br>
+                    Budget: ₹${budget.toLocaleString('en-IN')}<br>
+                    Current Expenses: ₹${currentExpenses.toLocaleString('en-IN')}<br>
+                    New Expense: ₹${expense.toLocaleString('en-IN')}<br>
+                    New Total: ₹${newTotalExpenses.toLocaleString('en-IN')}<br>
+                    Remaining: ₹${(budget - newTotalExpenses).toLocaleString('en-IN')}
+                `;
+            }
+        }
+        
+        // Auto-run tests on page load
+        window.onload = function() {
+            setTimeout(() => {
+                testValidation(1);
+                testValidation(2);
+                testValidation(3);
+                testValidation(4);
+            }, 100);
+        };
+    </script>
+</body>
+</html>

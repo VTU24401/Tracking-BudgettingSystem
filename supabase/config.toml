@@ -1,0 +1,4 @@
+project_id = "yxdbzobktmootysgrxpq"
+
+[functions.suggest-investments]
+verify_jwt = false

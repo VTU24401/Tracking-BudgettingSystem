@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Error Debug Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .debug-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .result {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .details {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .code {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        .solution-box {
+            background-color: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐛 JSON Error Debug Tool</h1>
+    <p>This tool helps diagnose the "Unexpected token 'C', "Connection"... is not valid JSON" error.</p>
+    
+    <div class="debug-section">
+        <h3>🔍 Step 1: Analyze the Error</h3>
+        <div class="info">
+            <strong>Error Meaning:</strong> The server is returning HTML instead of JSON.<br>
+            <strong>Common Causes:</strong> PHP not configured, server error page, or wrong URL.
+        </div>
+        
+        <button onclick="analyzeResponse()">Analyze Server Response</button>
+        <div id="analysisResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>📋 Step 2: Check Server Configuration</h3>
+        <button onclick="checkPHPConfig()">Check PHP Configuration</button>
+        <button onclick="checkServerStatus()">Check Server Status</button>
+        <div id="configResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>🧪 Step 3: Test Raw Response</h3>
+        <button onclick="testRawResponse()">Test Raw Response</button>
+        <button onclick="testHeaders()">Test Response Headers</button>
+        <div id="rawResult"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>🎯 Step 4: Common Solutions</h3>
+        <div class="solution-box">
+            <h4>Solution 1: Check Your URL</h4>
+            <p><strong>❌ Wrong:</strong> file:///C:/Users/.../signup.php</p>
+            <p><strong>✅ Correct:</strong> http://localhost/budget-tracker/signup.php</p>
+        </div>
+        
+        <div class="solution-box">
+            <h4>Solution 2: Start Web Server</h4>
+            <p>1. Open XAMPP Control Panel</p>
+            <p>2. Click "Start" next to Apache</p>
+            <p>3. Apache should turn green</p>
+        </div>
+        
+        <div class="solution-box">
+            <h4>Solution 3: Check PHP Files</h4>
+            <p>1. Make sure signup.php exists in server directory</p>
+            <p>2. Check for PHP syntax errors</p>
+            <p>3. Verify database connection in config.php</p>
+        </div>
+    </div>
+    
+    <div class="debug-section">
+        <h3>📊 Step 5: Manual Testing</h3>
+        <div class="code">
+            <strong>Test 1: Direct PHP Access</strong><br>
+            Open: http://localhost/budget-tracker/signup.php<br>
+            Expected: JSON response or error message<br>
+            Wrong: Downloads file or shows PHP code
+        </div>
+        
+        <div class="code">
+            <strong>Test 2: Simple PHP Test</strong><br>
+            Open: http://localhost/budget-tracker/simple_test.php<br>
+            Expected: {"success": true, "message": "PHP is working!"}
+        </div>
+    </div>
+    
+    <script>
+        // Step 1: Analyze Response
+        async function analyzeResponse() {
+            const resultDiv = document.getElementById('analysisResult');
+            resultDiv.innerHTML = '<div class="info">Analyzing server response...</div>';
+            
+            try {
+                const response = await fetch('signup.php', {
+                    method: 'POST',
+                    body: new FormData()
+                });
+                
+                const contentType = response.headers.get('content-type');
+                const textResponse = await response.text();
+                
+                let html = `
+                    <h4>Response Analysis:</h4>
+                    <div class="details">
+Status: ${response.status} ${response.statusText}
+Content-Type: ${contentType || 'Not set'}
+Content-Length: ${response.headers.get('content-length') || 'Unknown'}
+                    </div>
+                `;
+                
+                // Analyze the response content
+                if (textResponse.includes('<html>') || textResponse.includes('<!DOCTYPE')) {
+                    html += '<div class="fail">❌ Server returned HTML instead of JSON</div>';
+                    
+                    if (textResponse.includes('Connection') || textResponse.includes('refused')) {
+                        html += '<div class="fail">❌ Connection refused - Server not running</div>';
+                    } else if (textResponse.includes('404')) {
+                        html += '<div class="fail">❌ File not found (404)</div>';
+                    } else if (textResponse.includes('500')) {
+                        html += '<div class="fail">❌ Internal server error (500)</div>';
+                    } else {
+                        html += '<div class="warning">⚠️ Generic HTML response - Check PHP configuration</div>';
+                    }
+                } else if (textResponse.startsWith('{') || textResponse.startsWith('[')) {
+                    html += '<div class="pass">✅ Valid JSON response</div>';
+                } else {
+                    html += '<div class="warning">⚠️ Unknown response format</div>';
+                }
+                
+                html += `
+                    <h4>Raw Response (first 500 chars):</h4>
+                    <div class="details">${textResponse.substring(0, 500)}</div>
+                `;
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="fail">
+                        ❌ Error analyzing response: ${error.message}
+                    </div>
+                `;
+            }
+        }
+        
+        // Step 2: Check PHP Configuration
+        async function checkPHPConfig() {
+            const resultDiv = document.getElementById('configResult');
+            resultDiv.innerHTML = '<div class="info">Checking PHP configuration...</div>';
+            
+            try {
+                // Test simple PHP file
+                const response = await fetch('simple_test.php');
+                const text = await response.text();
+                
+                if (text.includes('PHP is working')) {
+                    resultDiv.innerHTML = `
+                        <div class="pass">✅ PHP is working correctly</div>
+                        <div class="details">${text}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="fail">❌ PHP not working properly</div>
+                        <div class="details">Response: ${text.substring(0, 200)}</div>
+                        <div class="solution-box">
+                            <strong>Solution:</strong><br>
+                            1. Make sure Apache is running with PHP module<br>
+                            2. Check PHP configuration in httpd.conf<br>
+                            3. Verify .php files are handled by PHP
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="fail">❌ Cannot test PHP: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Step 2: Check Server Status
+        async function checkServerStatus() {
+            const resultDiv = document.getElementById('configResult');
+            
+            try {
+                // Test server root
+                const response = await fetch('.', { method: 'HEAD' });
+                
+                if (response.ok) {
+                    resultDiv.innerHTML += `
+                        <div class="pass">✅ Server is running and accessible</div>
+                        <div class="details">
+Server: ${response.headers.get('server') || 'Unknown'}
+Status: ${response.status}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML += `
+                        <div class="fail">❌ Server not accessible: ${response.status}</div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML += `
+                    <div class="fail">❌ Server not running: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Step 3: Test Raw Response
+        async function testRawResponse() {
+            const resultDiv = document.getElementById('rawResult');
+            resultDiv.innerHTML = '<div class="info">Testing raw response...</div>';
+            
+            try {
+                const response = await fetch('signup.php', {
+                    method: 'POST',
+                    body: 'name=test&email=test@example.com&password=123456&confirmPassword=123456',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                });
+                
+                const text = await response.text();
+                
+                resultDiv.innerHTML = `
+                    <h4>Raw Response Analysis:</h4>
+                    <div class="details">
+Status: ${response.status}
+Headers: ${JSON.stringify(Object.fromEntries(response.headers), null, 2)}
+Raw Response:
+${text}
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="fail">❌ Error: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Step 3: Test Headers
+        async function testHeaders() {
+            const resultDiv = document.getElementById('rawResult');
+            
+            try {
+                const response = await fetch('signup.php', { method: 'HEAD' });
+                
+                const headers = {};
+                response.headers.forEach((value, key) => {
+                    headers[key] = value;
+                });
+                
+                resultDiv.innerHTML += `
+                    <h4>Response Headers:</h4>
+                    <div class="details">${JSON.stringify(headers, null, 2)}</div>
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML += `
+                    <div class="fail">❌ Error getting headers: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Auto-analyze on page load
+        window.onload = function() {
+            analyzeResponse();
+        };
+    </script>
+</body>
+</html>

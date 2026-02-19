@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-result {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .details {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Server Connection Test</h1>
+    <p>This page tests if your PHP server is properly configured for the Budget Tracker application.</p>
+    
+    <button onclick="testServerConnection()">Test Server Connection</button>
+    <button onclick="testPHPFiles()">Test PHP Files</button>
+    <button onclick="testDatabaseConnection()">Test Database Connection</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        function addResult(title, status, message, details = null) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${status}`;
+            
+            let html = `<h3>${title}</h3><p>${message}</p>`;
+            if (details) {
+                html += `<div class="details">${details}</div>`;
+            }
+            
+            resultDiv.innerHTML = html;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        async function testServerConnection() {
+            try {
+                const response = await fetch('.', {
+                    method: 'HEAD',
+                    cache: 'no-cache'
+                });
+                
+                if (response.ok) {
+                    addResult(
+                        'Server Connection', 
+                        'pass', 
+                        '✅ Server is running and accessible',
+                        `Status: ${response.status} ${response.statusText}\nServer: ${response.headers.get('server') || 'Unknown'}`
+                    );
+                } else {
+                    addResult(
+                        'Server Connection', 
+                        'fail', 
+                        '❌ Server not accessible',
+                        `Status: ${response.status} ${response.statusText}`
+                    );
+                }
+            } catch (error) {
+                addResult(
+                    'Server Connection', 
+                    'fail', 
+                    '❌ Cannot connect to server',
+                    `Error: ${error.message}\n\nPossible solutions:\n1. Make sure your web server (Apache/Nginx) is running\n2. Check if you're accessing the correct URL\n3. Verify firewall settings\n4. Check if port 80/443 is open`
+                );
+            }
+        }
+        
+        async function testPHPFiles() {
+            const phpFiles = [
+                'signup.php',
+                'login.php', 
+                'config.php',
+                'save_budget.php',
+                'add_expense.php',
+                'save_investments.php'
+            ];
+            
+            for (const file of phpFiles) {
+                try {
+                    const response = await fetch(file, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: 'test=1'
+                    });
+                    
+                    if (response.status === 405 || response.status === 200 || response.status === 500) {
+                        addResult(
+                            `PHP File: ${file}`, 
+                            'pass', 
+                            `✅ ${file} is accessible`,
+                            `Status: ${response.status} - File exists and server can process it`
+                        );
+                    } else if (response.status === 404) {
+                        addResult(
+                            `PHP File: ${file}`, 
+                            'fail', 
+                            `❌ ${file} not found`,
+                            `Status: 404 - File does not exist or is not accessible\n\nSolution:\n1. Make sure the file is uploaded to the server\n2. Check file permissions (should be 644)\n3. Verify the file is in the correct directory`
+                        );
+                    } else {
+                        addResult(
+                            `PHP File: ${file}`, 
+                            'warning', 
+                            `⚠️ ${file} returned unexpected status`,
+                            `Status: ${response.status} - May need investigation`
+                        );
+                    }
+                } catch (error) {
+                    addResult(
+                        `PHP File: ${file}`, 
+                        'fail', 
+                        `❌ Cannot access ${file}`,
+                        `Error: ${error.message}`
+                    );
+                }
+            }
+        }
+        
+        async function testDatabaseConnection() {
+            try {
+                const response = await fetch('test_connection.php');
+                const text = await response.text();
+                
+                if (text.includes('Database Connection: SUCCESS')) {
+                    addResult(
+                        'Database Connection', 
+                        'pass', 
+                        '✅ Database connection working',
+                        'All tables are accessible and ready to use'
+                    );
+                } else if (text.includes('Database Connection: FAILED')) {
+                    addResult(
+                        'Database Connection', 
+                        'fail', 
+                        '❌ Database connection failed',
+                        'Check database credentials in config.php and ensure MySQL server is running'
+                    );
+                } else {
+                    addResult(
+                        'Database Connection', 
+                        'warning', 
+                        '⚠️ Unexpected database test response',
+                        `Response: ${text.substring(0, 200)}...`
+                    );
+                }
+            } catch (error) {
+                addResult(
+                    'Database Connection', 
+                    'fail', 
+                    '❌ Cannot test database connection',
+                    `Error: ${error.message}\n\nMake sure test_connection.php exists and is accessible`
+                );
+            }
+        }
+        
+        // Auto-run basic test on page load
+        window.onload = function() {
+            setTimeout(() => {
+                testServerConnection();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Signup Storage</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 300px; padding: 8px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; margin: 10px 0; }
+        .result { margin: 20px 0; padding: 15px; border: 1px solid #ccc; background: #f9f9f9; }
+        .success { border-color: green; background: #e6ffe6; }
+        .error { border-color: red; background: #ffe6e6; }
+        .debug { border-color: blue; background: #e6f3ff; font-family: monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h2>🧪 Direct Signup Test for XAMPP Storage</h2>
+    
+    <form id="signupForm">
+        <div class="form-group">
+            <label>Name:</label>
+            <input type="text" id="name" value="Test User" required>
+        </div>
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" id="email" value="test@example.com" required>
+        </div>
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="password" value="password123" required>
+        </div>
+        <div class="form-group">
+            <label>Confirm Password:</label>
+            <input type="password" id="confirmPassword" value="password123" required>
+        </div>
+        <button type="submit">🚀 Test Signup in XAMPP</button>
+    </form>
+    
+    <div id="result" class="result" style="display: none;"></div>
+    
+    <h3>Quick Tests:</h3>
+    <button onclick="testDatabase()">🔍 Test Database Connection</button>
+    <button onclick="testUsersTable()">👥 Test Users Table</button>
+    <button onclick="showAllUsers()">📋 Show All Users</button>
+    
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('name').value);
+            formData.append('email', document.getElementById('email').value);
+            formData.append('password', document.getElementById('password').value);
+            formData.append('confirmPassword', document.getElementById('confirmPassword').value);
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>⏳ Testing signup storage in XAMPP...</p>';
+            
+            try {
+                const response = await fetch('signup.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const responseText = await response.text();
+                console.log('Raw response:', responseText);
+                
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ Invalid JSON Response</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Content-Type:</strong> ${response.headers.get('content-type')}</p>
+                        <h4>Raw Response:</h4>
+                        <pre>${responseText}</pre>
+                    `;
+                    return;
+                }
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    let html = `
+                        <h3>✅ Signup Successful!</h3>
+                        <p><strong>Message:</strong> ${result.message}</p>
+                        <p><strong>User ID:</strong> ${result.user.id}</p>
+                        <p><strong>Name:</strong> ${result.user.name}</p>
+                        <p><strong>Email:</strong> ${result.user.email}</p>
+                    `;
+                    
+                    if (result.debug) {
+                        html += `
+                            <h4>🔍 Debug Info:</h4>
+                            <div class="debug">
+                                <p>Stored in DB: ${result.debug.stored_in_db}</p>
+                                <p>User ID: ${result.debug.user_id}</p>
+                                <p>Budget Initialized: ${result.debug.budget_initialized}</p>
+                                <p>Investments Count: ${result.debug.investments_count}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    resultDiv.innerHTML = html;
+                    
+                    // Clear form for next test
+                    document.getElementById('email').value = 'test' + Date.now() + '@example.com';
+                    
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ Signup Failed</h3>
+                        <p><strong>Error:</strong> ${result.message}</p>
+                    `;
+                }
+                
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ Network Error</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        });
+        
+        async function testDatabase() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<p>🔍 Testing database connection...</p>';
+            
+            try {
+                const response = await fetch('test_signup_storage.php');
+                const text = await response.text();
+                resultDiv.innerHTML = text;
+            } catch (error) {
+                resultDiv.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function testUsersTable() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>👥 Testing users table...</p>';
+            
+            try {
+                const response = await fetch('debug_connection.php');
+                const text = await response.text();
+                resultDiv.innerHTML = text;
+            } catch (error) {
+                resultDiv.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function showAllUsers() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>📋 Fetching all users...</p>';
+            
+            try {
+                const response = await fetch('test_signup_storage.php');
+                const text = await response.text();
+                resultDiv.innerHTML = text;
+            } catch (error) {
+                resultDiv.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

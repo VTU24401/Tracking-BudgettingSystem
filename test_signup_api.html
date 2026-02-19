@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .details {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .step {
+            background-color: #e9ecef;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .code {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Signup API Test Tool</h1>
+    <p>This page helps you test the signup API step by step.</p>
+    
+    <div class="test-section">
+        <h3>📋 Step 1: Check Server Setup</h3>
+        <div class="step">
+            <strong>Before testing signup API, make sure:</strong><br>
+            1. You're accessing via http://localhost/ (not file:///)<br>
+            2. Web server (Apache/XAMPP) is running<br>
+            3. PHP files are in the correct location
+        </div>
+        <button onclick="checkServerSetup()">Check Server Setup</button>
+        <div id="serverResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>🔧 Step 2: Test Signup API</h3>
+        <div class="form-group">
+            <label for="testName">Name:</label>
+            <input type="text" id="testName" value="Test User" placeholder="Enter your name">
+        </div>
+        <div class="form-group">
+            <label for="testEmail">Email:</label>
+            <input type="email" id="testEmail" value="test@example.com" placeholder="Enter email">
+        </div>
+        <div class="form-group">
+            <label for="testPassword">Password:</label>
+            <input type="password" id="testPassword" value="123456" placeholder="Enter password (min 6 chars)">
+        </div>
+        <div class="form-group">
+            <label for="testConfirmPassword">Confirm Password:</label>
+            <input type="password" id="testConfirmPassword" value="123456" placeholder="Confirm password">
+        </div>
+        
+        <button onclick="testSignupAPI()">Test Signup API</button>
+        <button onclick="testWithDifferentData()">Test with Different Data</button>
+        <button onclick="testDuplicateEmail()">Test Duplicate Email</button>
+        
+        <div id="signupResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>📊 Step 3: API Request Details</h3>
+        <div id="requestDetails"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>🔍 Step 4: Manual Testing</h3>
+        <div class="code">
+            <strong>Using cURL (for advanced testing):</strong><br>
+            curl -X POST http://localhost/budget-tracker/signup.php \<br>
+            &nbsp;&nbsp;-d "name=Test User" \<br>
+            &nbsp;&nbsp;-d "email=test@example.com" \<br>
+            &nbsp;&nbsp;-d "password=123456" \<br>
+            &nbsp;&nbsp;-d "confirmPassword=123456"
+        </div>
+        
+        <div class="code">
+            <strong>Using Postman/Insomnia:</strong><br>
+            Method: POST<br>
+            URL: http://localhost/budget-tracker/signup.php<br>
+            Body: x-www-form-urlencoded<br>
+            Fields: name, email, password, confirmPassword
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>🎯 Expected Responses</h3>
+        <div class="info">
+            <strong>Success Response:</strong><br>
+            {"success": true, "message": "User registered successfully!", "user": {...}}
+        </div>
+        <div class="warning">
+            <strong>Email Already Exists:</strong><br>
+            {"success": false, "message": "Email already registered"}
+        </div>
+        <div class="fail">
+            <strong>Validation Error:</strong><br>
+            {"success": false, "message": "Passwords do not match"}
+        </div>
+    </div>
+    
+    <script>
+        // Step 1: Check Server Setup
+        async function checkServerSetup() {
+            const resultDiv = document.getElementById('serverResult');
+            resultDiv.innerHTML = '<div class="info">Checking server setup...</div>';
+            
+            // Check current URL
+            const currentURL = window.location.href;
+            let html = '';
+            
+            if (currentURL.startsWith('file://')) {
+                html += '<div class="fail">❌ You are opening file directly. Use http://localhost/ instead.</div>';
+            } else {
+                html += '<div class="pass">✅ Good! You are using a web server URL.</div>';
+            }
+            
+            // Test PHP file exists
+            try {
+                const response = await fetch('signup.php', { method: 'HEAD' });
+                if (response.ok) {
+                    html += '<div class="pass">✅ signup.php file found and accessible.</div>';
+                } else {
+                    html += `<div class="fail">❌ signup.php returned HTTP ${response.status}</div>`;
+                }
+            } catch (error) {
+                html += `<div class="fail">❌ Cannot access signup.php: ${error.message}</div>`;
+            }
+            
+            resultDiv.innerHTML = html;
+        }
+        
+        // Step 2: Test Signup API
+        async function testSignupAPI() {
+            const name = document.getElementById('testName').value;
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            const confirmPassword = document.getElementById('testConfirmPassword').value;
+            
+            const resultDiv = document.getElementById('signupResult');
+            const detailsDiv = document.getElementById('requestDetails');
+            
+            resultDiv.innerHTML = '<div class="info">Testing signup API...</div>';
+            
+            // Show request details
+            const requestData = {
+                name: name,
+                email: email,
+                password: password,
+                confirmPassword: confirmPassword
+            };
+            
+            detailsDiv.innerHTML = `
+                <h4>Request Details:</h4>
+                <div class="details">
+URL: signup.php
+Method: POST
+Content-Type: application/x-www-form-urlencoded
+Body: ${JSON.stringify(requestData, null, 2)}
+                </div>
+            `;
+            
+            try {
+                const formData = new FormData();
+                formData.append('name', name);
+                formData.append('email', email);
+                formData.append('password', password);
+                formData.append('confirmPassword', confirmPassword);
+                
+                const response = await fetch('signup.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const responseText = await response.text();
+                
+                // Update request details with response
+                detailsDiv.innerHTML += `
+                    <h4>Response Details:</h4>
+                    <div class="details">
+Status: ${response.status} ${response.statusText}
+Headers: ${JSON.stringify(Object.fromEntries(response.headers), null, 2)}
+Raw Response: ${responseText}
+                    </div>
+                `;
+                
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        if (data.success) {
+                            resultDiv.innerHTML = `
+                                <div class="pass">
+                                    ✅ Signup API Working!<br>
+                                    Message: ${data.message}<br>
+                                    User ID: ${data.user?.id || 'N/A'}<br>
+                                    User Email: ${data.user?.email || 'N/A'}
+                                </div>
+                            `;
+                        } else {
+                            resultDiv.innerHTML = `
+                                <div class="warning">
+                                    ⚠️ API Responded but Failed<br>
+                                    Message: ${data.message}
+                                </div>
+                            `;
+                        }
+                    } catch (e) {
+                        resultDiv.innerHTML = `
+                            <div class="fail">
+                                ❌ Invalid JSON Response<br>
+                                Response: ${responseText.substring(0, 200)}...
+                            </div>
+                        `;
+                    }
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="fail">
+                            ❌ HTTP Error: ${response.status}<br>
+                            ${response.statusText}<br>
+                            Response: ${responseText.substring(0, 200)}...
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="fail">
+                        ❌ Network Error: ${error.message}<br>
+                        This usually means the server is not running or PHP is not configured.
+                    </div>
+                `;
+            }
+        }
+        
+        // Test with different data
+        function testWithDifferentData() {
+            document.getElementById('testName').value = 'John Doe';
+            document.getElementById('testEmail').value = 'john' + Date.now() + '@example.com';
+            document.getElementById('testPassword').value = 'password123';
+            document.getElementById('testConfirmPassword').value = 'password123';
+            testSignupAPI();
+        }
+        
+        // Test duplicate email
+        function testDuplicateEmail() {
+            document.getElementById('testName').value = 'Duplicate Test';
+            document.getElementById('testEmail').value = 'test@example.com';
+            document.getElementById('testPassword').value = 'password123';
+            document.getElementById('testConfirmPassword').value = 'password123';
+            testSignupAPI();
+        }
+        
+        // Auto-check server setup on page load
+        window.onload = function() {
+            checkServerSetup();
+        };
+    </script>
+</body>
+</html>
